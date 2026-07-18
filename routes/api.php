@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\PropertyUnitController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -55,5 +56,14 @@ Route::prefix('v1')->group(function () {
         Route::get('/units/{unit}', [PropertyUnitController::class, 'show']);
         Route::put('/units/{unit}', [PropertyUnitController::class, 'update']);
         Route::delete('/units/{unit}', [PropertyUnitController::class, 'destroy']);
+
+        Route::get('/leases', [LeaseController::class, 'index']);
+        Route::post('/leases', [LeaseController::class, 'store']);
+        Route::get('/leases/{lease}', [LeaseController::class, 'show']);
+        Route::put('/leases/{lease}', [LeaseController::class, 'update']);
+        Route::delete('/leases/{lease}', [LeaseController::class, 'destroy']);
+        Route::post('/leases/{lease}/terminate', [LeaseController::class, 'terminate']);
+        Route::post('/leases/{lease}/renew', [LeaseController::class, 'renew']);
+        Route::get('/leases/{lease}/download', [LeaseController::class, 'download']);
     });
 });
