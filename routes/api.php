@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\PropertyController;
+use App\Http\Controllers\Api\V1\PropertyUnitController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,5 +39,21 @@ Route::prefix('v1')->group(function () {
         Route::delete('/users/{user}', [UserController::class, 'destroy']);
         Route::post('/users/{user}/avatar', [UserController::class, 'uploadAvatar']);
         Route::put('/users/{user}/password', [UserController::class, 'updatePassword']);
+
+        Route::get('/properties/search', [PropertyController::class, 'search']);
+        Route::get('/properties/available', [PropertyController::class, 'available']);
+        Route::get('/properties', [PropertyController::class, 'index']);
+        Route::post('/properties', [PropertyController::class, 'store']);
+        Route::get('/properties/{property}', [PropertyController::class, 'show']);
+        Route::put('/properties/{property}', [PropertyController::class, 'update']);
+        Route::delete('/properties/{property}', [PropertyController::class, 'destroy']);
+        Route::post('/properties/{property}/images', [PropertyController::class, 'uploadImage']);
+        Route::delete('/properties/{property}/images/{imageId}', [PropertyController::class, 'deleteImage']);
+
+        Route::get('/properties/{property}/units', [PropertyUnitController::class, 'index']);
+        Route::post('/properties/{property}/units', [PropertyUnitController::class, 'store']);
+        Route::get('/units/{unit}', [PropertyUnitController::class, 'show']);
+        Route::put('/units/{unit}', [PropertyUnitController::class, 'update']);
+        Route::delete('/units/{unit}', [PropertyUnitController::class, 'destroy']);
     });
 });
