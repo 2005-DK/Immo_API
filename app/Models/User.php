@@ -4,14 +4,22 @@ namespace App\Models;
 
 use App\Notifications\PasswordResetToken;
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements MustVerifyEmail
+/**
+ * Does NOT implement the MustVerifyEmail contract: that would activate
+ * Laravel's automatic Registered-event listener, which sends the
+ * framework's default verification email via a signed *web* route this
+ * API-only app doesn't register. Email verification is handled entirely
+ * by AuthService's OTP flow instead (see AuthController::verifyEmail).
+ * The hasVerifiedEmail()/email_verified_at semantics still work via the
+ * MustVerifyEmail trait pulled in by the parent Authenticatable class.
+ */
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;

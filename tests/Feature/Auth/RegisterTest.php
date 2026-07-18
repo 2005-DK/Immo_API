@@ -42,6 +42,27 @@ class RegisterTest extends TestCase
         Notification::assertSentTo($user, EmailVerificationOtp::class);
     }
 
+    public function test_registration_does_not_crash_when_the_verification_email_is_actually_rendered(): void
+    {
+        // Regression test: Notification::fake() in the other tests never
+        // calls toMail(), so it could not have caught the real bug where
+        // registering triggered Laravel's default MustVerifyEmail
+        // listener, which built a link for a web route this API-only app
+        // never registers ("Route [verification.verify] not defined.").
+        // This test exercises the real notification pipeline instead
+        // (still captured by the array mail driver, never actually sent).
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Real Mail Path',
+            'email' => 'real-mail@example.com',
+            'phone' => '+22890000009',
+            'password' => 'Password!234',
+            'password_confirmation' => 'Password!234',
+            'role' => 'tenant',
+        ]);
+
+        $response->assertCreated()->assertJsonPath('success', true);
+    }
+
     public function test_a_user_can_register_as_tenant(): void
     {
         Notification::fake();
