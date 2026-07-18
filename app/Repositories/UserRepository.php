@@ -31,9 +31,27 @@ class UserRepository
         return User::with('profile')->findOrFail($id);
     }
 
-    public function paginate(int $perPage = 15): LengthAwarePaginator
+    /**
+     * @param  array<string, mixed>  $filters  ['role' => ..., 'search' => ...]
+     */
+    public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        return User::with('profile')->paginate($perPage);
+        $query = User::with('profile');
+
+        if (! empty($filters['role'])) {
+            $query->where('role', $filters['role']);
+        }
+
+        if (! empty($filters['search'])) {
+            $term = '%'.$filters['search'].'%';
+            $query->where(function ($sub) use ($term) {
+                $sub->where('name', 'like', $term)
+                    ->orWhere('email', 'like', $term)
+                    ->orWhere('phone', 'like', $term);
+            });
+        }
+
+        return $query->paginate($perPage);
     }
 
     /**

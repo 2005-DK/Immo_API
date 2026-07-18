@@ -24,7 +24,9 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        return $this->paginated($this->userService->list(), UserResource::class);
+        $users = $this->userService->list($request->user(), $request->query('search'), $request->query('role'));
+
+        return $this->paginated($users, UserResource::class);
     }
 
     public function show(Request $request, User $user): JsonResponse

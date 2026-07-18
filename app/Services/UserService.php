@@ -16,9 +16,24 @@ class UserService
 
     public function __construct(private readonly UserRepository $users) {}
 
-    public function list(int $perPage = 15): LengthAwarePaginator
+    /**
+     * Les admins listent librement (avec filtres facultatifs). Un
+     * propriétaire ne peut que rechercher un locataire précis (par nom,
+     * email ou téléphone) — jamais parcourir l'ensemble des comptes.
+     */
+    public function list(User $requester, ?string $search, ?string $role, int $perPage = 15): LengthAwarePaginator
     {
-        return $this->users->paginate($perPage);
+        if ($requester->isAdmin()) {
+            return $this->users->paginate(['role' => $role, 'search' => $search], $perPage);
+        }
+
+        if (empty($search)) {
+            throw ValidationException::withMessages([
+                'search' => ['Un terme de recherche est requis (nom, email ou téléphone).'],
+            ]);
+        }
+
+        return $this->users->paginate(['role' => User::ROLE_TENANT, 'search' => $search], $perPage);
     }
 
     public function show(int $id): User

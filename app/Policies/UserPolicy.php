@@ -16,9 +16,15 @@ class UserPolicy
         return $user->isAdmin() ? true : null;
     }
 
+    /**
+     * Un propriétaire peut chercher un locataire (pour lui attribuer un
+     * bail) mais uniquement via une recherche ciblée, jamais un listing
+     * complet — voir UserService::list() qui impose role=tenant et un
+     * terme de recherche non-admin.
+     */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->isOwner();
     }
 
     public function view(User $user, User $model): bool
