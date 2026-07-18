@@ -2,7 +2,9 @@
 
 namespace App\Repositories;
 
+use App\Models\Profile;
 use App\Models\User;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class UserRepository
 {
@@ -22,5 +24,39 @@ class UserRepository
     public function create(array $data): User
     {
         return User::create($data);
+    }
+
+    public function findOrFail(int $id): User
+    {
+        return User::with('profile')->findOrFail($id);
+    }
+
+    public function paginate(int $perPage = 15): LengthAwarePaginator
+    {
+        return User::with('profile')->paginate($perPage);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function update(User $user, array $data): User
+    {
+        $user->update($data);
+
+        return $user->fresh('profile');
+    }
+
+    public function delete(User $user): void
+    {
+        $user->tokens()->delete();
+        $user->delete();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateProfile(User $user, array $data): Profile
+    {
+        return $user->profile()->updateOrCreate([], $data);
     }
 }
