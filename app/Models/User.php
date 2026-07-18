@@ -71,6 +71,11 @@ class User extends Authenticatable
         return $this->hasOne(Profile::class);
     }
 
+    public function tenantProfile(): HasOne
+    {
+        return $this->hasOne(Tenant::class);
+    }
+
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new PasswordResetToken($token));
