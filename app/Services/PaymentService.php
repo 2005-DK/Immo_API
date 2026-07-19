@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\DashboardCacheShouldFlush;
 use App\Jobs\GenerateReceiptJob;
 use App\Models\Lease;
 use App\Models\Notification;
@@ -79,6 +80,7 @@ class PaymentService
         ]);
 
         $this->dispatchReceiptGenerationIfValidated($payment);
+        DashboardCacheShouldFlush::dispatch($lease->owner_id);
 
         return $payment;
     }
@@ -106,7 +108,7 @@ class PaymentService
             $paymentMethodId = $this->upsertPaymentMethod($tenant, $data)->id;
         }
 
-        return $this->payments->create([
+        $payment = $this->payments->create([
             'lease_id' => $lease->id,
             'tenant_id' => $tenant->id,
             'amount' => $data['amount'],
@@ -116,6 +118,10 @@ class PaymentService
             'status' => Payment::STATUS_PENDING,
             'reference' => $data['reference'] ?? null,
         ]);
+
+        DashboardCacheShouldFlush::dispatch($lease->owner_id);
+
+        return $payment;
     }
 
     /**
@@ -126,6 +132,7 @@ class PaymentService
         $updated = $this->payments->update($payment, $data);
 
         $this->dispatchReceiptGenerationIfValidated($updated);
+        DashboardCacheShouldFlush::dispatch($updated->lease->owner_id);
 
         return $updated;
     }

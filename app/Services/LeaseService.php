@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\DashboardCacheShouldFlush;
 use App\Models\Lease;
 use App\Models\LeaseDocument;
 use App\Models\Property;
@@ -62,6 +63,7 @@ class LeaseService
         $this->applyRentedStatus($property, $unitId);
         $this->upsertTenantProfile($data);
         $this->generateContractPdf($lease);
+        DashboardCacheShouldFlush::dispatch($owner->id);
 
         return $lease->fresh(['property', 'unit', 'tenant', 'owner']);
     }
@@ -101,6 +103,7 @@ class LeaseService
         ]);
 
         $this->applyAvailableStatus($lease);
+        DashboardCacheShouldFlush::dispatch($lease->owner_id);
 
         return $lease;
     }
@@ -137,6 +140,7 @@ class LeaseService
         }
 
         $this->generateContractPdf($lease);
+        DashboardCacheShouldFlush::dispatch($lease->owner_id);
 
         return $lease->fresh(['property', 'unit', 'tenant', 'owner']);
     }
@@ -153,6 +157,7 @@ class LeaseService
         foreach ($this->leases->findExpiring() as $lease) {
             $lease = $this->leases->update($lease, ['status' => Lease::STATUS_EXPIRED]);
             $this->applyAvailableStatus($lease);
+            DashboardCacheShouldFlush::dispatch($lease->owner_id);
             $expired++;
         }
 
