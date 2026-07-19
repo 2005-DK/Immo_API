@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\MaintenanceRequestController;
+use App\Http\Controllers\Api\V1\MessageController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\PropertyUnitController;
@@ -96,5 +97,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/expenses/{expense}', [ExpenseController::class, 'show']);
         Route::put('/expenses/{expense}', [ExpenseController::class, 'update']);
         Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy']);
+
+        Route::get('/conversations', [MessageController::class, 'conversations']);
+        Route::get('/conversations/{conversation}/messages', [MessageController::class, 'messages']);
+        Route::post('/messages', [MessageController::class, 'store']);
+        Route::put('/messages/{message}/read', [MessageController::class, 'markRead']);
+        Route::delete('/messages/{message}', [MessageController::class, 'destroy']);
     });
 });
