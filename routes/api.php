@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\PropertyUnitController;
+use App\Http\Controllers\Api\V1\ReceiptController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,5 +76,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/payments/{payment}', [PaymentController::class, 'show']);
         Route::put('/payments/{payment}', [PaymentController::class, 'update']);
         Route::delete('/payments/{payment}', [PaymentController::class, 'destroy']);
+
+        Route::get('/receipts', [ReceiptController::class, 'index']);
+        Route::get('/receipts/{receipt}', [ReceiptController::class, 'show']);
+        Route::get('/receipts/{receipt}/download', [ReceiptController::class, 'download']);
     });
 });

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\GenerateReceiptJob;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
@@ -62,7 +63,7 @@ class PaymentService
 
         $this->assertLeaseActive($lease);
 
-        return $this->payments->create([
+        $payment = $this->payments->create([
             'lease_id' => $lease->id,
             'tenant_id' => $lease->tenant_id,
             'amount' => $data['amount'],
@@ -72,6 +73,10 @@ class PaymentService
             'status' => $data['status'] ?? Payment::STATUS_VALIDATED,
             'reference' => $data['reference'] ?? null,
         ]);
+
+        $this->dispatchReceiptGenerationIfValidated($payment);
+
+        return $payment;
     }
 
     /**
@@ -114,7 +119,11 @@ class PaymentService
      */
     public function update(Payment $payment, array $data): Payment
     {
-        return $this->payments->update($payment, $data);
+        $updated = $this->payments->update($payment, $data);
+
+        $this->dispatchReceiptGenerationIfValidated($updated);
+
+        return $updated;
     }
 
     public function delete(Payment $payment): void
@@ -126,6 +135,19 @@ class PaymentService
         }
 
         $this->payments->delete($payment);
+    }
+
+    /**
+     * Règle A.6.4 : la quittance est générée automatiquement (job en
+     * queue) uniquement pour un paiement "validated". Le job lui-même
+     * est idempotent (ne recrée pas de quittance si une existe déjà),
+     * donc pas besoin de vérifier ici si le statut vient de changer.
+     */
+    private function dispatchReceiptGenerationIfValidated(Payment $payment): void
+    {
+        if ($payment->isValidated()) {
+            GenerateReceiptJob::dispatch($payment);
+        }
     }
 
     private function assertLeaseActive(Lease $lease): void
