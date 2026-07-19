@@ -206,3 +206,4 @@ Un module qui ne remplit pas ces critères n'est **pas** considéré comme termi
 
 - **Laravel 13** → ne jamais installer, nécessite PHP 8.3 non disponible ici. Rester sur Laravel 12.
 - **DB** → MySQL/MariaDB via XAMPP, base `gestion_locative`, pas de Docker.
+- **Extension GD** → requise par dompdf pour embarquer des PNG (logo en en-tête des PDF, upload d'images). Désactivée par défaut dans `C:\xampp\php\php.ini` (`;extension=gd`) — décommenter la ligne et redémarrer PHP/Apache si les PDF échouent avec "The PHP GD extension is required, but is not installed."
