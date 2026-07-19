@@ -5,7 +5,7 @@
     <title>Contrat de location #{{ $lease->id }}</title>
     <style>
         body { font-family: sans-serif; font-size: 13px; color: #1A1A1A; }
-        h1 { font-size: 18px; color: #0A2540; border-bottom: 2px solid #C9A227; padding-bottom: 8px; }
+        h1 { font-size: 18px; color: #0A2540; margin-top: 16px; }
         h2 { font-size: 14px; color: #0A2540; margin-top: 24px; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         td { padding: 4px 0; vertical-align: top; }
@@ -14,7 +14,9 @@
     </style>
 </head>
 <body>
-    <h1>Contrat de location — Gestion Locative</h1>
+    @include('pdf.partials.header')
+
+    <h1>Contrat de location</h1>
 
     <h2>Bien loué</h2>
     <table>

@@ -5,7 +5,7 @@
     <title>Quittance {{ $receiptNumber }}</title>
     <style>
         body { font-family: sans-serif; font-size: 13px; color: #1A1A1A; }
-        h1 { font-size: 18px; color: #0A2540; border-bottom: 2px solid #C9A227; padding-bottom: 8px; }
+        h1 { font-size: 18px; color: #0A2540; margin-top: 16px; }
         .receipt-number { color: #C9A227; font-weight: bold; font-size: 15px; margin-top: 8px; }
         table { width: 100%; border-collapse: collapse; margin-top: 16px; }
         td { padding: 4px 0; vertical-align: top; }
@@ -15,7 +15,9 @@
     </style>
 </head>
 <body>
-    <h1>Quittance de loyer — Gestion Locative</h1>
+    @include('pdf.partials.header')
+
+    <h1>Quittance de loyer</h1>
     <div class="receipt-number">N° {{ $receiptNumber }}</div>
 
     <table>
