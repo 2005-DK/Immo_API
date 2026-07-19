@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Property;
 
+use App\Models\Lease;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -10,6 +11,27 @@ use Tests\TestCase;
 class ShowPropertyTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_a_tenant_with_an_active_lease_can_view_their_rented_property(): void
+    {
+        $tenant = User::factory()->tenant()->create();
+        $property = Property::factory()->rented()->create();
+        Lease::factory()->create(['tenant_id' => $tenant->id, 'property_id' => $property->id]);
+
+        $response = $this->actingAs($tenant, 'sanctum')->getJson("/api/v1/properties/{$property->id}");
+
+        $response->assertOk()->assertJsonPath('data.id', $property->id);
+    }
+
+    public function test_a_tenant_without_a_lease_cannot_view_a_rented_property(): void
+    {
+        $tenant = User::factory()->tenant()->create();
+        $property = Property::factory()->rented()->create();
+
+        $response = $this->actingAs($tenant, 'sanctum')->getJson("/api/v1/properties/{$property->id}");
+
+        $response->assertStatus(403);
+    }
 
     public function test_an_owner_can_view_their_own_property(): void
     {
