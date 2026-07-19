@@ -80,6 +80,6 @@ class PaymentController extends Controller
      */
     private function filters(Request $request): array
     {
-        return $request->only(['lease_id', 'status', 'from', 'to']);
+        return $request->only(['lease_id', 'property_id', 'status', 'from', 'to']);
     }
 }

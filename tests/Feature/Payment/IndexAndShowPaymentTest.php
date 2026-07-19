@@ -51,6 +51,21 @@ class IndexAndShowPaymentTest extends TestCase
         $this->assertCount(1, $response->json('data.items'));
     }
 
+    public function test_index_can_filter_by_property_id(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $leaseA = Lease::factory()->create(['owner_id' => $owner->id]);
+        $leaseB = Lease::factory()->create(['owner_id' => $owner->id]);
+        Payment::factory()->create(['lease_id' => $leaseA->id, 'tenant_id' => $leaseA->tenant_id]);
+        Payment::factory()->create(['lease_id' => $leaseB->id, 'tenant_id' => $leaseB->tenant_id]);
+
+        $response = $this->actingAs($owner, 'sanctum')->getJson("/api/v1/payments?property_id={$leaseA->property_id}");
+
+        $response->assertOk();
+        $this->assertCount(1, $response->json('data.items'));
+        $this->assertSame($leaseA->id, $response->json('data.items.0.lease.id'));
+    }
+
     public function test_index_requires_authentication(): void
     {
         $response = $this->getJson('/api/v1/payments');

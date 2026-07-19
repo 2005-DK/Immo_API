@@ -82,6 +82,15 @@ class PaymentRepository
         ];
     }
 
+    public function totalValidatedForProperty(int $propertyId): float
+    {
+        return (float) Payment::whereHas('lease', function (Builder $leaseQuery) use ($propertyId) {
+            $leaseQuery->where('property_id', $propertyId);
+        })
+            ->where('status', 'validated')
+            ->sum('amount');
+    }
+
     /**
      * @param  array<string, mixed>  $filters
      */
@@ -89,6 +98,12 @@ class PaymentRepository
     {
         if (! empty($filters['lease_id'])) {
             $query->where('lease_id', $filters['lease_id']);
+        }
+
+        if (! empty($filters['property_id'])) {
+            $query->whereHas('lease', function (Builder $leaseQuery) use ($filters) {
+                $leaseQuery->where('property_id', $filters['property_id']);
+            });
         }
 
         if (! empty($filters['status'])) {
