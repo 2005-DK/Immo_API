@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Events\DashboardCacheShouldFlush;
 use App\Jobs\GenerateReceiptJob;
+use App\Models\ActivityLog;
 use App\Models\Lease;
 use App\Models\Notification;
 use App\Models\Payment;
@@ -18,6 +19,7 @@ class PaymentService
     public function __construct(
         private readonly PaymentRepository $payments,
         private readonly NotificationService $notifications,
+        private readonly ActivityLogService $activityLog,
     ) {}
 
     /**
@@ -164,6 +166,12 @@ class PaymentService
                 Notification::TYPE_PAYMENT_VALIDATED,
                 'Paiement validé',
                 "Votre paiement de {$payment->amount} FCFA pour la période {$payment->period_covered} a été validé.",
+            );
+
+            $this->activityLog->log(
+                $payment->lease->owner,
+                ActivityLog::ACTION_PAYMENT_VALIDATED,
+                "Paiement #{$payment->id} validé ({$payment->amount} FCFA).",
             );
         }
     }

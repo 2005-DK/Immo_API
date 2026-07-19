@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
 use App\Models\User;
 use App\Notifications\EmailVerificationOtp;
 use App\Repositories\UserRepository;
@@ -18,7 +19,10 @@ class AuthService
 {
     private const OTP_CACHE_TTL_MINUTES = 10;
 
-    public function __construct(private readonly UserRepository $users) {}
+    public function __construct(
+        private readonly UserRepository $users,
+        private readonly ActivityLogService $activityLog,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -36,6 +40,7 @@ class AuthService
 
         event(new Registered($user));
         $this->sendEmailVerificationOtp($user);
+        $this->activityLog->log($user, ActivityLog::ACTION_REGISTER, "Inscription ({$user->role}).");
 
         return [
             'user' => $user,
@@ -51,10 +56,14 @@ class AuthService
         $user = $this->users->findByEmailOrPhone($login);
 
         if (! $user || ! Hash::check($password, $user->password)) {
+            $this->activityLog->log($user, ActivityLog::ACTION_LOGIN_FAILED, "Tentative de connexion échouée ({$login}).");
+
             throw ValidationException::withMessages([
                 'login' => ['Identifiants invalides.'],
             ]);
         }
+
+        $this->activityLog->log($user, ActivityLog::ACTION_LOGIN, 'Connexion réussie.');
 
         return [
             'user' => $user,
@@ -69,6 +78,8 @@ class AuthService
         if ($token instanceof PersonalAccessToken) {
             $token->delete();
         }
+
+        $this->activityLog->log($user, ActivityLog::ACTION_LOGOUT, 'Déconnexion.');
     }
 
     public function refresh(User $user): NewAccessToken
@@ -92,10 +103,13 @@ class AuthService
      */
     public function resetPassword(array $data): void
     {
+        $resetUser = null;
+
         $status = Password::reset(
             $data,
-            function (User $user, string $password): void {
+            function (User $user, string $password) use (&$resetUser): void {
                 $user->forceFill(['password' => Hash::make($password)])->save();
+                $resetUser = $user;
             }
         );
 
@@ -104,6 +118,8 @@ class AuthService
                 'email' => [__($status)],
             ]);
         }
+
+        $this->activityLog->log($resetUser, ActivityLog::ACTION_PASSWORD_RESET, 'Mot de passe réinitialisé.');
     }
 
     public function sendEmailVerificationOtp(User $user): void

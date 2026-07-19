@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Events\DashboardCacheShouldFlush;
+use App\Models\ActivityLog;
 use App\Models\Lease;
 use App\Models\LeaseDocument;
 use App\Models\Property;
@@ -20,7 +21,10 @@ class LeaseService
 {
     private const PDF_DISK = 'public';
 
-    public function __construct(private readonly LeaseRepository $leases) {}
+    public function __construct(
+        private readonly LeaseRepository $leases,
+        private readonly ActivityLogService $activityLog,
+    ) {}
 
     public function listForUser(User $user, int $perPage = 15): LengthAwarePaginator
     {
@@ -64,6 +68,7 @@ class LeaseService
         $this->upsertTenantProfile($data);
         $this->generateContractPdf($lease);
         DashboardCacheShouldFlush::dispatch($owner->id);
+        $this->activityLog->log($owner, ActivityLog::ACTION_LEASE_CREATED, "Bail créé pour {$property->title}.");
 
         return $lease->fresh(['property', 'unit', 'tenant', 'owner']);
     }
@@ -104,6 +109,7 @@ class LeaseService
 
         $this->applyAvailableStatus($lease);
         DashboardCacheShouldFlush::dispatch($lease->owner_id);
+        $this->activityLog->log($lease->owner, ActivityLog::ACTION_LEASE_TERMINATED, "Bail #{$lease->id} résilié.");
 
         return $lease;
     }
