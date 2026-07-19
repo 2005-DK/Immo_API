@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\LeaseController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\PropertyUnitController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -65,5 +66,14 @@ Route::prefix('v1')->group(function () {
         Route::post('/leases/{lease}/terminate', [LeaseController::class, 'terminate']);
         Route::post('/leases/{lease}/renew', [LeaseController::class, 'renew']);
         Route::get('/leases/{lease}/download', [LeaseController::class, 'download']);
+
+        Route::get('/payments/history', [PaymentController::class, 'history']);
+        Route::get('/payments/stats', [PaymentController::class, 'stats']);
+        Route::post('/payments/initiate', [PaymentController::class, 'initiate'])->middleware('throttle:10,1');
+        Route::get('/payments', [PaymentController::class, 'index']);
+        Route::post('/payments', [PaymentController::class, 'store']);
+        Route::get('/payments/{payment}', [PaymentController::class, 'show']);
+        Route::put('/payments/{payment}', [PaymentController::class, 'update']);
+        Route::delete('/payments/{payment}', [PaymentController::class, 'destroy']);
     });
 });
