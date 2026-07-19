@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\MaintenanceRequestController;
@@ -109,5 +110,10 @@ Route::prefix('v1')->group(function () {
         Route::put('/notifications/read-all', [NotificationController::class, 'markAllRead']);
         Route::put('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
         Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
+
+        Route::get('/dashboard/owner', [DashboardController::class, 'owner']);
+        Route::get('/dashboard/tenant', [DashboardController::class, 'tenant']);
+        Route::get('/dashboard/revenue', [DashboardController::class, 'revenue']);
+        Route::get('/dashboard/occupancy', [DashboardController::class, 'occupancy']);
     });
 });
