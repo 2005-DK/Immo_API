@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Lease;
 use App\Models\Notification;
+use App\Support\LeaseDueDateCalculator;
 use Carbon\Carbon;
 
 class PaymentReminderService
@@ -25,7 +26,7 @@ class PaymentReminderService
 
         Lease::where('status', Lease::STATUS_ACTIVE)->with(['tenant', 'property'])->chunk(50, function ($leases) use ($reminderDays, $today, &$sent) {
             foreach ($leases as $lease) {
-                $dueDate = $this->nextDueDate($lease, $today);
+                $dueDate = LeaseDueDateCalculator::nextDueDate($lease, $today);
 
                 if (! $today->isSameDay($dueDate->copy()->subDays($reminderDays))) {
                     continue;
@@ -47,19 +48,6 @@ class PaymentReminderService
         });
 
         return $sent;
-    }
-
-    private function nextDueDate(Lease $lease, Carbon $today): Carbon
-    {
-        $day = min($lease->start_date->day, $today->daysInMonth);
-        $dueDate = Carbon::create($today->year, $today->month, $day);
-
-        if ($dueDate->lt($today)) {
-            $nextMonth = $today->copy()->addMonthNoOverflow();
-            $dueDate = Carbon::create($nextMonth->year, $nextMonth->month, min($lease->start_date->day, $nextMonth->daysInMonth));
-        }
-
-        return $dueDate;
     }
 
     private function reminderAlreadySent(Lease $lease, Carbon $dueDate): bool
