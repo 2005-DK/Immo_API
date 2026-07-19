@@ -4,14 +4,19 @@ namespace App\Services;
 
 use App\Models\Lease;
 use App\Models\Message;
+use App\Models\Notification;
 use App\Models\User;
 use App\Repositories\MessageRepository;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class MessageService
 {
-    public function __construct(private readonly MessageRepository $messages) {}
+    public function __construct(
+        private readonly MessageRepository $messages,
+        private readonly NotificationService $notifications,
+    ) {}
 
     /**
      * Regroupe les messages de l'utilisateur par interlocuteur (pas de
@@ -74,7 +79,7 @@ class MessageService
             ]);
         }
 
-        return $this->messages->create([
+        $message = $this->messages->create([
             'lease_id' => $data['lease_id'] ?? $lease->id,
             'property_id' => $data['property_id'] ?? $lease->property_id,
             'sender_id' => $sender->id,
@@ -82,6 +87,15 @@ class MessageService
             'content' => $data['content'],
             'is_read' => false,
         ]);
+
+        $this->notifications->notify(
+            $receiver,
+            Notification::TYPE_NEW_MESSAGE,
+            "Nouveau message de {$sender->name}",
+            Str::limit($data['content'], 100),
+        );
+
+        return $message;
     }
 
     public function markRead(Message $message): Message

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Lease;
 use App\Models\MaintenanceRequest;
+use App\Models\Notification;
 use App\Models\User;
 use App\Repositories\MaintenanceRequestRepository;
 use Illuminate\Http\UploadedFile;
@@ -15,7 +16,10 @@ class MaintenanceRequestService
 {
     private const PHOTO_DISK = 'public';
 
-    public function __construct(private readonly MaintenanceRequestRepository $requests) {}
+    public function __construct(
+        private readonly MaintenanceRequestRepository $requests,
+        private readonly NotificationService $notifications,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $filters
@@ -54,7 +58,7 @@ class MaintenanceRequestService
             $photoPath = $data['photo']->store('maintenance', self::PHOTO_DISK);
         }
 
-        return $this->requests->create([
+        $maintenanceRequest = $this->requests->create([
             'property_id' => $lease->property_id,
             'lease_id' => $lease->id,
             'tenant_id' => $tenant->id,
@@ -64,6 +68,15 @@ class MaintenanceRequestService
             'status' => MaintenanceRequest::STATUS_NEW,
             'photo_path' => $photoPath,
         ]);
+
+        $this->notifications->notify(
+            $lease->owner,
+            Notification::TYPE_MAINTENANCE_REQUEST_CREATED,
+            'Nouvelle demande de maintenance',
+            "{$tenant->name} a signalé : {$data['title']}",
+        );
+
+        return $maintenanceRequest;
     }
 
     /**
@@ -118,9 +131,22 @@ class MaintenanceRequestService
 
     public function addComment(MaintenanceRequest $maintenanceRequest, User $author, string $comment): MaintenanceRequest
     {
-        return $this->requests->addComment($maintenanceRequest, [
+        $updated = $this->requests->addComment($maintenanceRequest, [
             'user_id' => $author->id,
             'comment' => $comment,
         ]);
+
+        $recipient = $author->id === $maintenanceRequest->tenant_id
+            ? $maintenanceRequest->lease->owner
+            : $maintenanceRequest->tenant;
+
+        $this->notifications->notify(
+            $recipient,
+            Notification::TYPE_MAINTENANCE_COMMENT,
+            "Nouveau commentaire sur « {$maintenanceRequest->title} »",
+            "{$author->name} : {$comment}",
+        );
+
+        return $updated;
     }
 }

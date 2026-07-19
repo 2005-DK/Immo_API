@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\GenerateReceiptJob;
 use App\Models\Lease;
+use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\User;
@@ -13,7 +14,10 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentService
 {
-    public function __construct(private readonly PaymentRepository $payments) {}
+    public function __construct(
+        private readonly PaymentRepository $payments,
+        private readonly NotificationService $notifications,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $filters
@@ -147,6 +151,13 @@ class PaymentService
     {
         if ($payment->isValidated()) {
             GenerateReceiptJob::dispatch($payment);
+
+            $this->notifications->notify(
+                $payment->tenant,
+                Notification::TYPE_PAYMENT_VALIDATED,
+                'Paiement validé',
+                "Votre paiement de {$payment->amount} FCFA pour la période {$payment->period_covered} a été validé.",
+            );
         }
     }
 
