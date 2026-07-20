@@ -88,7 +88,7 @@ et pour les erreurs :
 
 > Utiliser des migrations Laravel classiques, clés étrangères avec `constrained()->cascadeOnDelete()` où logique, `enum` via colonnes string + validation applicative (plus portable que les enums MySQL natifs).
 
-### A.5 Routes API — 72 endpoints (préfixe `/api/v1`)
+### A.5 Routes API — 71 endpoints (préfixe `/api/v1`)
 
 **Authentification (8)** — `POST auth/register`, `POST auth/login`, `POST auth/logout`, `POST auth/refresh`, `POST auth/forgot-password`, `POST auth/reset-password`, `POST auth/verify-email`, `GET auth/me`
 
@@ -163,7 +163,7 @@ Chaque phase = un module côté backend **et** son équivalent côté frontend (
 | **11. Tableau de bord** | 4 routes stats/dashboard | Écrans statistiques (graphiques revenus, occupation) | Les chiffres affichés correspondent aux données réelles |
 | **12. Finitions** | `activity_logs`, policies globales, revue sécurité, doc API | Gestion d'erreurs globale, états vides/loading soignés, build APK de démo | App utilisable de bout en bout par les deux rôles sans crash |
 
-**État actuel : Phase 0 terminée (voir checkpoint). Prochaine étape : Phase 1 — Authentification.**
+**État actuel : Phases 0 à 12 terminées et checkpointées (auth, profils, biens, baux, paiements, quittances, maintenance, charges, messagerie, notifications, tableau de bord, finitions). Module 13 — Audit et complétion en cours : voir historique git (commits 'fix(leases)', 'docs') pour le détail des corrections issues de l'audit complet du 20/07/2026.**
 
 ---
 
