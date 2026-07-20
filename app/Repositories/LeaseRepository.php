@@ -61,11 +61,6 @@ class LeaseRepository
         return $lease->fresh(self::WITH);
     }
 
-    public function delete(Lease $lease): void
-    {
-        $lease->delete();
-    }
-
     /**
      * Leases actifs dont la date de fin est dépassée (règle A.6.6).
      *

@@ -45,12 +45,4 @@ class LeaseFactory extends Factory
             'end_date' => fake()->dateTimeBetween('-1 year', '-1 day'),
         ]);
     }
-
-    public function pending(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'status' => Lease::STATUS_PENDING,
-            'start_date' => fake()->dateTimeBetween('+1 day', '+1 month'),
-        ]);
-    }
 }

@@ -46,15 +46,6 @@ class LeaseController extends Controller
         return $this->success(new LeaseResource($updated), 'Bail mis à jour avec succès.');
     }
 
-    public function destroy(Request $request, Lease $lease): JsonResponse
-    {
-        $this->authorize('delete', $lease);
-
-        $this->leaseService->delete($lease);
-
-        return $this->success(null, 'Bail supprimé avec succès.');
-    }
-
     public function terminate(TerminateLeaseRequest $request, Lease $lease): JsonResponse
     {
         $updated = $this->leaseService->terminate($lease, $request->validated('termination_date'));

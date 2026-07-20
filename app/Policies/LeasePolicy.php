@@ -34,9 +34,4 @@ class LeasePolicy
     {
         return $user->is($lease->owner);
     }
-
-    public function delete(User $user, Lease $lease): bool
-    {
-        return $user->is($lease->owner);
-    }
 }

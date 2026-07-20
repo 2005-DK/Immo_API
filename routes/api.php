@@ -68,7 +68,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/leases', [LeaseController::class, 'store']);
         Route::get('/leases/{lease}', [LeaseController::class, 'show']);
         Route::put('/leases/{lease}', [LeaseController::class, 'update']);
-        Route::delete('/leases/{lease}', [LeaseController::class, 'destroy']);
         Route::post('/leases/{lease}/terminate', [LeaseController::class, 'terminate']);
         Route::post('/leases/{lease}/renew', [LeaseController::class, 'renew']);
         Route::get('/leases/{lease}/download', [LeaseController::class, 'download']);

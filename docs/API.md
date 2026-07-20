@@ -94,7 +94,7 @@ Les listes paginées renvoient `data` sous la forme :
 | PUT | `/units/{id}` | owner du bien parent | Modification |
 | DELETE | `/units/{id}` | owner du bien parent | Suppression |
 
-## Contrats de location (8) — `/leases`
+## Contrats de location (7) — `/leases`
 
 Règles A.6.1/A.6.2/A.6.6 : un bien/unité n'a qu'un bail `active` à la fois ; le bien passe `rented` à l'activation et `available` à la résiliation/expiration ; un job planifié (`leases:expire`, quotidien) expire les baux dépassés.
 
@@ -104,7 +104,6 @@ Règles A.6.1/A.6.2/A.6.6 : un bien/unité n'a qu'un bail `active` à la fois ; 
 | POST | `/` | owner | Création — génère le contrat PDF, journalisé dans `activity_logs` |
 | GET | `/{id}` | owner ou tenant du bail | Détail |
 | PUT | `/{id}` | owner du bail | Modification |
-| DELETE | `/{id}` | owner du bail, statut `pending` uniquement | Suppression |
 | POST | `/{id}/terminate` | owner du bail | Résiliation, journalisée |
 | POST | `/{id}/renew` | owner du bail | Renouvellement (nouvelle `end_date`) |
 | GET | `/{id}/download` | owner ou tenant du bail | URL du contrat PDF |

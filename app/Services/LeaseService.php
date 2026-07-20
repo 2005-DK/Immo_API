@@ -81,20 +81,9 @@ class LeaseService
         return $this->leases->update($lease, $data);
     }
 
-    public function delete(Lease $lease): void
-    {
-        if ($lease->status !== Lease::STATUS_PENDING) {
-            throw ValidationException::withMessages([
-                'status' => ['Seul un bail "pending" peut être supprimé. Utilisez la résiliation sinon.'],
-            ]);
-        }
-
-        $this->leases->delete($lease);
-    }
-
     public function terminate(Lease $lease, ?string $terminationDate): Lease
     {
-        if (! in_array($lease->status, [Lease::STATUS_ACTIVE, Lease::STATUS_PENDING], true)) {
+        if ($lease->status !== Lease::STATUS_ACTIVE) {
             throw ValidationException::withMessages([
                 'status' => ['Ce bail ne peut pas être résilié depuis son statut actuel.'],
             ]);
