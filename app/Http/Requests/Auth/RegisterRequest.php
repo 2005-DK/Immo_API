@@ -24,6 +24,8 @@ class RegisterRequest extends FormRequest
             'phone' => ['required', 'string', 'max:20', 'unique:users,phone'],
             'password' => ['required', 'confirmed', Password::defaults()],
             'role' => ['required', 'in:'.User::ROLE_OWNER.','.User::ROLE_TENANT],
+            'terms_accepted' => ['required', 'accepted'],
+            'privacy_accepted' => ['required', 'accepted'],
         ];
     }
 }

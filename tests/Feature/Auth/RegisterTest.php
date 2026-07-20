@@ -24,6 +24,8 @@ class RegisterTest extends TestCase
             'password' => 'Password!234',
             'password_confirmation' => 'Password!234',
             'role' => 'owner',
+            'terms_accepted' => true,
+            'privacy_accepted' => true,
         ]);
 
         $response->assertCreated()
@@ -58,6 +60,8 @@ class RegisterTest extends TestCase
             'password' => 'Password!234',
             'password_confirmation' => 'Password!234',
             'role' => 'tenant',
+            'terms_accepted' => true,
+            'privacy_accepted' => true,
         ]);
 
         $response->assertCreated()->assertJsonPath('success', true);
@@ -74,6 +78,8 @@ class RegisterTest extends TestCase
             'password' => 'Password!234',
             'password_confirmation' => 'Password!234',
             'role' => 'tenant',
+            'terms_accepted' => true,
+            'privacy_accepted' => true,
         ]);
 
         $response->assertCreated()->assertJsonPath('data.user.role', 'tenant');
@@ -85,7 +91,42 @@ class RegisterTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonValidationErrors(['name', 'email', 'phone', 'password', 'role']);
+            ->assertJsonValidationErrors(['name', 'email', 'phone', 'password', 'role', 'terms_accepted', 'privacy_accepted']);
+    }
+
+    public function test_registration_fails_without_accepting_terms_and_privacy(): void
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Someone',
+            'email' => 'no-terms@example.com',
+            'phone' => '+22890000010',
+            'password' => 'Password!234',
+            'password_confirmation' => 'Password!234',
+            'role' => 'tenant',
+        ]);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['terms_accepted', 'privacy_accepted']);
+        $this->assertDatabaseMissing('users', ['email' => 'no-terms@example.com']);
+    }
+
+    public function test_registration_records_terms_and_privacy_acceptance_timestamps(): void
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Jean Dupont',
+            'email' => 'accept@example.com',
+            'phone' => '+22890000011',
+            'password' => 'Password!234',
+            'password_confirmation' => 'Password!234',
+            'role' => 'tenant',
+            'terms_accepted' => true,
+            'privacy_accepted' => true,
+        ]);
+
+        $response->assertCreated();
+
+        $user = User::where('email', 'accept@example.com')->firstOrFail();
+        $this->assertNotNull($user->terms_accepted_at);
+        $this->assertNotNull($user->privacy_accepted_at);
     }
 
     public function test_registration_fails_with_duplicate_email(): void

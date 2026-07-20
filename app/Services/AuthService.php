@@ -36,6 +36,8 @@ class AuthService
             'phone' => $data['phone'],
             'password' => Hash::make($data['password']),
             'role' => $data['role'],
+            'terms_accepted_at' => now(),
+            'privacy_accepted_at' => now(),
         ]);
 
         event(new Registered($user));

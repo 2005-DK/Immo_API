@@ -22,6 +22,8 @@ class ActivityLoggingTest extends TestCase
             'password' => 'Password!234',
             'password_confirmation' => 'Password!234',
             'role' => 'tenant',
+            'terms_accepted' => true,
+            'privacy_accepted' => true,
         ])->assertCreated();
 
         $user = User::where('email', 'awa@example.test')->first();
