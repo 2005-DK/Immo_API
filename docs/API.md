@@ -4,7 +4,7 @@ Base URL : `{APP_URL}/api/v1` (voir `.env` — utiliser l'IP LAN, pas `localhost
 
 ## Authentification
 
-Toutes les routes sauf `auth/register`, `auth/login`, `auth/forgot-password`, `auth/reset-password`, `auth/verify-email` et `GET health` exigent un header :
+Toutes les routes sauf `auth/register`, `auth/login`, `auth/forgot-password`, `auth/reset-password`, `auth/verify-email`, `auth/google` et `GET health` exigent un header :
 
 ```
 Authorization: Bearer {token}
@@ -46,15 +46,19 @@ Les listes paginées renvoient `data` sous la forme :
 
 ---
 
-## Authentification (8) — `/auth`
+## Authentification (10) — `/auth`
+
+Règle : un compte créé via Google Sign-In (`google_id` renseigné, `password` null) reste bloqué (403 sur toutes les routes métier hors `/auth/*`) tant que `profile_completed` est `false` — voir `PUT /auth/complete-profile`.
 
 | Méthode | Endpoint | Rôle | Throttle | Description |
 |---|---|---|---|---|
-| POST | `/register` | public | 5/min | Inscription (`name`, `email`, `phone`, `password`, `password_confirmation`, `role: owner\|tenant`) |
+| POST | `/register` | public | 5/min | Inscription (`name`, `email`, `phone`, `password`, `password_confirmation`, `role: owner\|tenant`, `terms_accepted`, `privacy_accepted`) |
 | POST | `/login` | public | 5/min | `login` (email ou téléphone) + `password` → `{ user, token }` |
+| POST | `/google` | public | 5/min | `id_token` (Google) + `device_type` → vérifie le jeton auprès de Google, crée/lie/retrouve le compte, `{ user, token }` |
 | POST | `/logout` | auth | — | Révoque le token courant |
 | POST | `/refresh` | auth | — | Révoque et réémet un token |
-| POST | `/forgot-password` | public | 5/min | Envoie un lien/code de réinitialisation |
+| PUT | `/complete-profile` | auth | — | `role`, `phone`, `terms_accepted`, `privacy_accepted` — obligatoire après une première connexion Google |
+| POST | `/forgot-password` | public | 5/min | Envoie un lien/code de réinitialisation (rejette les comptes Google-only avec un message dédié) |
 | POST | `/reset-password` | public | 5/min | Réinitialise avec le token reçu |
 | POST | `/verify-email` | public | 5/min | Vérifie l'email via code OTP (6 chiffres, expire 10 min) |
 | GET | `/me` | auth | — | Profil de l'utilisateur connecté |

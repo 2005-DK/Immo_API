@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Concerns\ApiResponses;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\CompleteProfileRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
+use App\Http\Requests\Auth\GoogleLoginRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
@@ -86,5 +88,22 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return $this->success(new UserResource($request->user()), '');
+    }
+
+    public function google(GoogleLoginRequest $request): JsonResponse
+    {
+        $result = $this->authService->loginWithGoogle($request->validated('id_token'));
+
+        return $this->success([
+            'user' => new UserResource($result['user']),
+            'token' => $result['token']->plainTextToken,
+        ], 'Connexion réussie.');
+    }
+
+    public function completeProfile(CompleteProfileRequest $request): JsonResponse
+    {
+        $user = $this->authService->completeProfile($request->user(), $request->validated());
+
+        return $this->success(new UserResource($user), 'Profil complété avec succès.');
     }
 }

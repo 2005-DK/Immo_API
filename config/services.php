@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Google Sign-In — client ID du projet Firebase/Google Cloud (Console
+    // Firebase > Paramètres du projet > Général > ID clients OAuth Android).
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+    ],
+
 ];

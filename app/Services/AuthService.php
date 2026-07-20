@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Contracts\GoogleIdTokenVerifier;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Notifications\EmailVerificationOtp;
 use App\Repositories\UserRepository;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -22,6 +24,7 @@ class AuthService
     public function __construct(
         private readonly UserRepository $users,
         private readonly ActivityLogService $activityLog,
+        private readonly GoogleIdTokenVerifier $googleVerifier,
     ) {}
 
     /**
@@ -38,6 +41,7 @@ class AuthService
             'role' => $data['role'],
             'terms_accepted_at' => now(),
             'privacy_accepted_at' => now(),
+            'profile_completed' => true,
         ]);
 
         event(new Registered($user));
@@ -97,7 +101,80 @@ class AuthService
 
     public function sendPasswordResetLink(string $email): void
     {
+        $user = $this->users->findByEmail($email);
+
+        if ($user && $user->isGoogleOnly()) {
+            throw ValidationException::withMessages([
+                'email' => ['Ce compte utilise la connexion Google. Connectez-vous avec le bouton "Continuer avec Google".'],
+            ]);
+        }
+
         Password::sendResetLink(['email' => $email]);
+    }
+
+    /**
+     * @return array{user: User, token: NewAccessToken}
+     */
+    public function loginWithGoogle(string $idToken): array
+    {
+        $payload = $this->googleVerifier->verify($idToken);
+
+        if ($payload === null) {
+            throw new AuthenticationException('Jeton Google invalide.');
+        }
+
+        $user = $this->users->findByGoogleId($payload['sub']);
+
+        if (! $user) {
+            // Cas liaison de compte : un utilisateur inscrit par mot de passe
+            // se connecte via Google avec le même email — un seul compte,
+            // jamais de doublon.
+            $user = $this->users->findByEmail($payload['email']);
+
+            if ($user) {
+                $user->forceFill([
+                    'google_id' => $payload['sub'],
+                    'avatar_url' => $payload['picture'],
+                ])->save();
+
+                $this->activityLog->log($user, ActivityLog::ACTION_LOGIN, 'Connexion réussie (Google, compte lié).');
+            } else {
+                $user = $this->users->create([
+                    'name' => $payload['name'],
+                    'email' => $payload['email'],
+                    'google_id' => $payload['sub'],
+                    'avatar_url' => $payload['picture'],
+                    'email_verified_at' => now(),
+                    'profile_completed' => false,
+                ]);
+
+                event(new Registered($user));
+                $this->activityLog->log($user, ActivityLog::ACTION_REGISTER, 'Inscription via Google.');
+            }
+        } else {
+            $this->activityLog->log($user, ActivityLog::ACTION_LOGIN, 'Connexion réussie (Google).');
+        }
+
+        return [
+            'user' => $user,
+            'token' => $user->createToken('mobile'),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function completeProfile(User $user, array $data): User
+    {
+        $user->forceFill([
+            'role' => $data['role'],
+            'phone' => $data['phone'],
+            'profile_completed' => true,
+            'terms_accepted_at' => now(),
+            'privacy_accepted_at' => now(),
+        ])->save();
+
+        return $user->fresh();
     }
 
     /**

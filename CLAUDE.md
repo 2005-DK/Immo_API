@@ -88,9 +88,9 @@ et pour les erreurs :
 
 > Utiliser des migrations Laravel classiques, clés étrangères avec `constrained()->cascadeOnDelete()` où logique, `enum` via colonnes string + validation applicative (plus portable que les enums MySQL natifs).
 
-### A.5 Routes API — 71 endpoints (préfixe `/api/v1`)
+### A.5 Routes API — 73 endpoints (préfixe `/api/v1`)
 
-**Authentification (8)** — `POST auth/register`, `POST auth/login`, `POST auth/logout`, `POST auth/refresh`, `POST auth/forgot-password`, `POST auth/reset-password`, `POST auth/verify-email`, `GET auth/me`
+**Authentification (10)** — `POST auth/register`, `POST auth/login`, `POST auth/google`, `POST auth/logout`, `POST auth/refresh`, `PUT auth/complete-profile`, `POST auth/forgot-password`, `POST auth/reset-password`, `POST auth/verify-email`, `GET auth/me`
 
 **Utilisateurs & Profils (6)** — `GET users`, `GET users/{id}`, `PUT users/{id}`, `DELETE users/{id}`, `POST users/{id}/avatar`, `PUT users/{id}/password`
 
@@ -207,3 +207,4 @@ Un module qui ne remplit pas ces critères n'est **pas** considéré comme termi
 - **Laravel 13** → ne jamais installer, nécessite PHP 8.3 non disponible ici. Rester sur Laravel 12.
 - **DB** → MySQL/MariaDB via XAMPP, base `gestion_locative`, pas de Docker.
 - **Extension GD** → requise par dompdf pour embarquer des PNG (logo en en-tête des PDF, upload d'images). Désactivée par défaut dans `C:\xampp\php\php.ini` (`;extension=gd`) — décommenter la ligne et redémarrer PHP/Apache si les PDF échouent avec "The PHP GD extension is required, but is not installed."
+- **Google Sign-In** → nécessite un projet Firebase/Google Cloud (inexistant au 20/07/2026) pour fonctionner réellement sur l'appareil : `GOOGLE_CLIENT_ID` dans `.env`, SHA-1 de la clé de signature (debug **et** release) enregistré dans la console Firebase. Le backend (vérification du jeton, migrations, routes) fonctionne indépendamment de cette étape et est entièrement testé.

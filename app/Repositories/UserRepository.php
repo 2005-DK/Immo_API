@@ -18,6 +18,11 @@ class UserRepository
         return User::where('email', $login)->orWhere('phone', $login)->first();
     }
 
+    public function findByGoogleId(string $googleId): ?User
+    {
+        return User::where('google_id', $googleId)->first();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

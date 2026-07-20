@@ -43,6 +43,10 @@ class User extends Authenticatable
         'role',
         'terms_accepted_at',
         'privacy_accepted_at',
+        'google_id',
+        'avatar_url',
+        'profile_completed',
+        'email_verified_at',
     ];
 
     /**
@@ -53,6 +57,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'google_id',
     ];
 
     /**
@@ -67,6 +72,7 @@ class User extends Authenticatable
             'terms_accepted_at' => 'datetime',
             'privacy_accepted_at' => 'datetime',
             'password' => 'hashed',
+            'profile_completed' => 'boolean',
         ];
     }
 
@@ -98,5 +104,13 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * Compte créé uniquement via Google Sign-In, sans mot de passe local.
+     */
+    public function isGoogleOnly(): bool
+    {
+        return $this->password === null;
     }
 }

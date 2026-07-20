@@ -47,4 +47,22 @@ class ForgotPasswordTest extends TestCase
 
         $response->assertStatus(422)->assertJsonValidationErrors(['email']);
     }
+
+    public function test_forgot_password_rejects_a_google_only_account(): void
+    {
+        Notification::fake();
+
+        User::factory()->create([
+            'email' => 'google-only@example.com',
+            'password' => null,
+            'google_id' => 'google-sub-abc',
+        ]);
+
+        $response = $this->postJson('/api/v1/auth/forgot-password', [
+            'email' => 'google-only@example.com',
+        ]);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['email']);
+        Notification::assertNothingSent();
+    }
 }
